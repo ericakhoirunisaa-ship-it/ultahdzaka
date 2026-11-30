@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy Birthday — Syahrul Elai Dzaka'a</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --gold:#c9a84c;--gold-lt:#e8c96a;--gold-dk:#7a5c14;
+      --black:#060608;--dark:#0d0d14;--panel:#111118;--panel2:#16161f;
+      --white:#f5f0e8;--muted:rgba(245,240,232,.45);
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--black);color:var(--white);font-family:'Lato',sans-serif;overflow-x:hidden}
+
+    #canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+    #confetti-cv{position:fixed;inset:0;pointer-events:none;z-index:200;display:none}
+
+    .carbon{
+      background-image:
+        repeating-linear-gradient(45deg,rgba(255,255,255,.016) 0 1px,transparent 1px 50%),
+        repeating-linear-gradient(-45deg,rgba(255,255,255,.016) 0 1px,transparent 1px 50%);
+      background-size:6px 6px;
+    }
+
+    [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s ease}
+    [data-reveal].visible{opacity:1;transform:none}
+    [data-reveal]:nth-child(2){transition-delay:.1s}
+    [data-reveal]:nth-child(3){transition-delay:.2s}
+    [data-reveal]:nth-child(4){transition-delay:.3s}
+
+    .sec-label{font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;display:block}
+    .sec-title{font-family:'Cinzel',serif;font-size:clamp(1.4rem,3.5vw,2.2rem);font-weight:600}
+    .sec-divider{width:60px;height:2px;margin:1.2rem auto 0;background:linear-gradient(to right,var(--gold-dk),var(--gold-lt),var(--gold-dk))}
+
+    /* ════════════ MUSIC PLAYER ════════════ */
+    #musicBtn{
+      position:fixed;bottom:1.6rem;right:1.6rem;z-index:300;
+      width:50px;height:50px;border-radius:50%;
+      background:var(--panel);border:1.5px solid rgba(201,168,76,.5);
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;transition:border-color .3s,transform .2s;
+      box-shadow:0 4px 20px rgba(0,0,0,.5);
+    }
+    #musicBtn:hover{border-color:var(--gold);transform:scale(1.08)}
+    #musicBtn svg{width:20px;height:20px;fill:var(--gold-lt);transition:opacity .2s}
+    .eq-bars{display:flex;gap:2px;align-items:flex-end;height:18px}
+    .eq-bar{width:3px;background:var(--gold-lt);border-radius:1px;animation:none}
+    .eq-bar:nth-child(1){height:8px}
+    .eq-bar:nth-child(2){height:14px}
+    .eq-bar:nth-child(3){height:10px}
+    .eq-bar:nth-child(4){height:16px}
+    #musicBtn.playing .eq-bar:nth-child(1){animation:eq1 .5s ease infinite alternate}
+    #musicBtn.playing .eq-bar:nth-child(2){animation:eq2 .6s ease infinite alternate}
+    #musicBtn.playing .eq-bar:nth-child(3){animation:eq3 .4s ease infinite alternate}
+    #musicBtn.playing .eq-bar:nth-child(4){animation:eq4 .7s ease infinite alternate}
+    @keyframes eq1{from{height:8px}to{height:16px}}
+    @keyframes eq2{from{height:14px}to{height:6px}}
+    @keyframes eq3{from{height:10px}to{height:18px}}
+    @keyframes eq4{from{height:16px}to{height:8px}}
+
+    /* ════════════ HERO ════════════ */
+    .hero{
+      position:relative;z-index:1;min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;padding:2rem;overflow:hidden;
+    }
+    .hero::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,transparent,var(--gold) 40%,var(--gold) 60%,transparent)}
+    .stripe-r{position:absolute;right:0;top:0;bottom:0;width:4px;z-index:2;background:linear-gradient(to bottom,transparent,var(--gold) 40%,var(--gold) 60%,transparent)}
+    .badge{display:inline-block;border:1px solid rgba(201,168,76,.4);color:var(--gold);font-size:.65rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;padding:.4rem 1.4rem;border-radius:2px;margin-bottom:2.5rem;animation:fadeDown .8s ease both}
+    .hero-eyebrow{font-family:'Cinzel',serif;font-size:clamp(.9rem,2vw,1.1rem);letter-spacing:.3em;color:var(--muted);text-transform:uppercase;animation:fadeDown .9s ease .1s both}
+    .hero-main{font-family:'Cinzel Decorative',serif;font-size:clamp(2.8rem,9vw,7rem);font-weight:700;line-height:1;margin:.6rem 0;background:linear-gradient(135deg,var(--gold-lt) 0%,var(--gold) 40%,var(--gold-dk) 70%,var(--gold-lt) 100%);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 5s ease infinite,fadeDown .9s ease .2s both}
+    .hero-name{font-family:'Cinzel',serif;font-size:clamp(1rem,3.5vw,2rem);font-weight:400;letter-spacing:.12em;animation:fadeDown .9s ease .35s both}
+    .hero-flag{display:flex;align-items:center;gap:1rem;margin:1.5rem 0;animation:fadeDown .9s ease .5s both}
+    .hero-flag::before,.hero-flag::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,var(--gold))}
+    .hero-flag::after{background:linear-gradient(to left,transparent,var(--gold))}
+    .hero-flag span{font-size:1.2rem}
+    .hero-meta{display:flex;gap:2rem;justify-content:center;font-size:.78rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;animation:fadeDown .9s ease .65s both}
+    .hero-meta b{color:var(--gold-lt);font-weight:400}
+    .scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--gold);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;animation:fadeIn 1s ease 1.6s both}
+    .wheel{width:22px;height:36px;border:1.5px solid var(--gold);border-radius:11px;position:relative}
+    .wheel::after{content:'';position:absolute;top:5px;left:50%;transform:translateX(-50%);width:3px;height:7px;background:var(--gold);border-radius:2px;animation:scrollDot 1.6s ease infinite}
+
+    /* ════════════ GAME ════════════ */
+    .game-section{position:relative;z-index:1;padding:6rem 1.5rem;text-align:center}
+    .game-box{max-width:700px;margin:0 auto}
+    .game-hint{font-size:.82rem;color:var(--muted);letter-spacing:.06em;margin:1.8rem 0 2rem;line-height:1.6}
+
+    .mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;max-width:480px;margin:0 auto 1.5rem}
+    .mem-card{aspect-ratio:1;cursor:pointer;perspective:600px}
+    .mem-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .38s ease;border-radius:4px}
+    .mem-card.flipped .mem-inner,.mem-card.matched .mem-inner{transform:rotateY(180deg)}
+    .mem-front,.mem-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:4px;display:flex;align-items:center;justify-content:center}
+    .mem-front{background:var(--panel2);border:1px solid rgba(201,168,76,.22);font-family:'Cinzel',serif;font-size:clamp(.9rem,3vw,1.3rem);color:rgba(201,168,76,.5)}
+    .mem-back{background:var(--dark);border:1px solid rgba(201,168,76,.2);font-size:clamp(1.2rem,4vw,1.8rem);transform:rotateY(180deg)}
+    .mem-card.matched .mem-back{border-color:var(--gold);box-shadow:0 0 14px rgba(201,168,76,.35);background:rgba(201,168,76,.06)}
+
+    .mem-stats{display:flex;justify-content:space-between;align-items:center;max-width:480px;margin:0 auto 1rem;font-size:.75rem;color:var(--muted);letter-spacing:.1em}
+    .btn-sm{background:transparent;border:1px solid rgba(201,168,76,.4);color:var(--gold);font-size:.7rem;letter-spacing:.15em;padding:.35rem .9rem;border-radius:2px;cursor:pointer;text-transform:uppercase;transition:background .2s}
+    .btn-sm:hover{background:rgba(201,168,76,.1)}
+
+    .game-win{max-width:480px;margin:0 auto;padding:1.4rem;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.35);border-radius:3px;font-family:'Cinzel',serif;font-size:.9rem;letter-spacing:.08em;color:var(--gold-lt);display:none;line-height:1.7}
+    .game-win .win-scroll{margin-top:.8rem;font-size:.72rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;animation:blink 1.2s ease infinite}
+
+    /* ════════════ CAKE ════════════ */
+    #cakeSection{display:none;opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease}
+    .cake-section{position:relative;z-index:1;padding:6rem 1.5rem;text-align:center}
+    .cake-wrap{display:inline-flex;flex-direction:column;align-items:center;margin:2.5rem auto}
+
+    .candles-row{display:flex;gap:2.6rem;margin-bottom:-2px;position:relative;z-index:3}
+    .candle{display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;position:relative}
+    .flame-wrap{width:14px;height:28px;display:flex;flex-direction:column;align-items:center;position:relative}
+    .flame{width:13px;height:22px;background:radial-gradient(circle at 50% 70%,#fff 0%,#ffd700 28%,#ff8c00 58%,transparent 100%);border-radius:50% 50% 25% 25%;animation:flicker .2s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ff9500);transition:opacity .3s ease,transform .4s ease;flex-shrink:0}
+    .smoke{width:5px;height:14px;background:linear-gradient(to top,rgba(180,180,180,.55),transparent);border-radius:50%;margin:0 auto;opacity:0;position:absolute;top:0;left:50%;transform:translateX(-50%)}
+    .candle.blown .flame{opacity:0;transform:scaleY(0)}
+    .candle.blown .smoke{animation:smokeUp .9s ease forwards}
+    .candle-stick{width:9px;height:50px;background:linear-gradient(to right,#f0d888,#c8a040,#f0d888);border-radius:2px 2px 1px 1px}
+
+    .cake-top{width:280px;height:18px;background:linear-gradient(to bottom,#f0ecff,#ddd4f8);border-radius:50% 50% 0 0/18px 18px 0 0;position:relative;overflow:visible}
+    .drip{position:absolute;bottom:-7px;width:14px;height:12px;background:#ddd4f8;border-radius:0 0 50% 50%;z-index:1}
+    .layer-dark{width:280px;height:52px;background:linear-gradient(to right,#160b04,#3c1908,#160b04)}
+    .layer-cream{width:280px;height:16px;background:linear-gradient(to bottom,#f8f4ee,#e8e0d0)}
+    .layer-dark2{width:280px;height:44px;background:linear-gradient(to right,#1a0d2a,#301a48,#1a0d2a)}
+    .cake-plate{width:300px;height:12px;background:linear-gradient(to bottom,rgba(201,168,76,.9),rgba(122,92,20,.8));border-radius:50%;margin-top:4px}
+
+    .blow-hint{font-size:.78rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-top:.6rem;transition:opacity .4s}
+    .cake-msg{margin-top:1.5rem;font-family:'Cinzel',serif;font-size:clamp(1rem,2.5vw,1.3rem);letter-spacing:.1em;color:var(--gold-lt);display:none;line-height:1.6}
+
+    /* ════════════ MESSAGE ════════════ */
+    #messageSection{display:none;opacity:0;transform:translateY(40px)}
+
+    .message-section{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:3rem 2rem 6rem;text-align:center}
+    .msg-card{background:var(--panel);border:1px solid rgba(201,168,76,.18);border-radius:3px;padding:clamp(2rem,5vw,3.5rem);position:relative;overflow:hidden}
+    .msg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent)}
+    .msg-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent)}
+    .quote{font-family:'Cinzel Decorative',serif;font-size:4.5rem;line-height:.4;color:var(--gold-dk);opacity:.5;display:block;margin-bottom:.8rem}
+    .msg-text{font-size:clamp(.92rem,2vw,1.1rem);line-height:2.1;color:rgba(245,240,232,.82);font-weight:300;text-align:left}
+    .msg-text p{margin-bottom:1.4em}
+    .msg-text p:last-child{margin-bottom:0}
+    .msg-text strong{color:var(--gold-lt);font-weight:600}
+    .msg-sign{margin-top:2.2rem;font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:.22em;color:var(--gold);text-align:center}
+
+    /* ════════════ WISHES ════════════ */
+    .wishes-section{position:relative;z-index:1;padding:2rem 2rem 6rem;max-width:920px;margin:0 auto;text-align:center}
+    .wishes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:2.5rem}
+    .wish-card{background:var(--panel);border:1px solid rgba(201,168,76,.14);border-radius:3px;padding:1.8rem 1.5rem;text-align:left;position:relative;overflow:hidden;transition:border-color .3s,transform .3s}
+    .wish-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-4px)}
+    .wish-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(to bottom,transparent,var(--gold),transparent)}
+    .wish-num{font-family:'Cinzel',serif;font-size:2rem;font-weight:700;color:rgba(201,168,76,.14);line-height:1;margin-bottom:.5rem}
+    .wish-text{font-size:.9rem;font-weight:300;color:rgba(245,240,232,.72);line-height:1.75}
+
+    /* ════════════ GALLERY ════════════ */
+    .gallery-section{position:relative;z-index:1;padding:2rem 2rem 6rem;max-width:1050px;margin:0 auto;text-align:center}
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.5rem}
+    .g-slot{background:var(--panel2);border:1px solid rgba(201,168,76,.1);border-radius:3px;overflow:hidden;position:relative;aspect-ratio:4/5;transition:transform .3s,border-color .3s}
+    .g-slot:hover{transform:translateY(-4px);border-color:rgba(201,168,76,.4)}
+    .g-slot img{width:100%;height:100%;object-fit:cover;display:block}
+    .g-lbl{position:absolute;bottom:0;left:0;right:0;padding:.5rem;text-align:center;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(201,168,76,.55);background:linear-gradient(to top,rgba(0,0,0,.6),transparent);pointer-events:none}
+
+    /* ════════════ FOOTER ════════════ */
+    .footer{position:relative;z-index:1;padding:5rem 2rem 6rem;text-align:center;border-top:1px solid rgba(201,168,76,.1)}
+    .footer-title{font-family:'Cinzel Decorative',serif;font-size:clamp(1.8rem,5vw,3.5rem);background:linear-gradient(135deg,var(--gold-lt),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem}
+    .footer-sub{font-size:.75rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase}
+    .heart-row{margin:2rem 0;font-size:1.5rem;letter-spacing:.5rem}
+
+    /* ════════════ KEYFRAMES ════════════ */
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    @keyframes scrollDot{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(13px)}}
+    @keyframes flicker{from{transform:scaleX(1) skewX(0deg) scaleY(1)}to{transform:scaleX(.87) skewX(-5deg) scaleY(.93)}}
+    @keyframes smokeUp{0%{opacity:.7;transform:translateX(-50%) translateY(0) scaleX(1)}100%{opacity:0;transform:translateX(-50%) translateY(-22px) scaleX(2.5)}}
+    @keyframes blink{0%,100%{opacity:.5}50%{opacity:1}}
+
+    @media(max-width:580px){
+      .gallery-grid{grid-template-columns:1fr 1fr}
+
+      .candles-row{gap:1.8rem}
+      .cake-top,.layer-dark,.layer-cream,.layer-dark2,.cake-plate{width:230px}
+    }
+    @media(max-width:380px){.mem-grid{gap:.5rem}}
+  </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<canvas id="confetti-cv"></canvas>
+<audio id="bgMusic" loop preload="auto"><source src="Nadhif Basalamah - bergema sampai selamanya (Official Lyric Video).mp3" type="audio/mpeg"></audio>
+
+<!-- ── Music Button ── -->
+<div id="musicBtn" onclick="toggleMusic()" title="Play / Pause Music">
+  <div class="eq-bars">
+    <div class="eq-bar"></div><div class="eq-bar"></div>
+    <div class="eq-bar"></div><div class="eq-bar"></div>
+  </div>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero carbon">
+  <div class="stripe-r"></div>
+  <p class="hero-eyebrow">The One &amp; Only</p>
+  <h1 class="hero-main">Happy Birthday</h1>
+  <h2 class="hero-name">Syahrul Elai Dzaka'a</h2>
+  <div class="hero-flag"><span>🏁</span></div>
+  <div class="hero-meta"><span><b>25</b> Tahun</span><span><b>15</b> Desember 2026</span></div>
+  <div class="scroll-hint"><div class="wheel"></div>scroll</div>
+</section>
+
+<!-- ══════════ MEMORY GAME ══════════ -->
+<section class="game-section carbon" id="gameSection">
+  <div class="game-box">
+    <span class="sec-label" data-reveal>Mini Game</span>
+    <h2 class="sec-title" data-reveal>Cocokkan Kartunya 🃏</h2>
+    <div class="sec-divider" data-reveal></div>
+    <p class="game-hint" data-reveal>Temukan semua 6 pasangan kartu untuk melanjutkan ke kejutan berikutnya!</p>
+
+    <div class="mem-grid" id="memGrid"></div>
+
+    <div class="mem-stats" data-reveal>
+      <span>Pasangan: <strong id="memFound">0</strong> / 6</span>
+      <button class="btn-sm" onclick="initMemory()">↺ Ulangi</button>
+    </div>
+
+    <div class="game-win" id="gameWin">
+      🏁 Semua pasangan ketemu!<br/>
+      <span class="win-scroll">↓ Scroll ke bawah untuk kejutan berikutnya</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CAKE ══════════ -->
+<section class="cake-section" id="cakeSection">
+  <span class="sec-label" data-reveal>Make a Wish</span>
+  <h2 class="sec-title" data-reveal>Tiup Lilinnya! 🕯️</h2>
+  <div class="sec-divider" data-reveal></div>
+
+  <div class="cake-wrap" data-reveal>
+    <div class="candles-row">
+      <div class="candle" onclick="blowCandle(this)"><div class="flame-wrap"><div class="flame"></div><div class="smoke"></div></div><div class="candle-stick"></div></div>
+      <div class="candle" onclick="blowCandle(this)"><div class="flame-wrap"><div class="flame"></div><div class="smoke"></div></div><div class="candle-stick"></div></div>
+      <div class="candle" onclick="blowCandle(this)"><div class="flame-wrap"><div class="flame"></div><div class="smoke"></div></div><div class="candle-stick"></div></div>
+      <div class="candle" onclick="blowCandle(this)"><div class="flame-wrap"><div class="flame"></div><div class="smoke"></div></div><div class="candle-stick"></div></div>
+      <div class="candle" onclick="blowCandle(this)"><div class="flame-wrap"><div class="flame"></div><div class="smoke"></div></div><div class="candle-stick"></div></div>
+    </div>
+    <div class="cake-top">
+      <div class="drip" style="left:18px"></div><div class="drip" style="left:58px"></div>
+      <div class="drip" style="left:106px"></div><div class="drip" style="left:154px"></div>
+      <div class="drip" style="left:200px"></div><div class="drip" style="left:242px"></div>
+    </div>
+    <div class="layer-dark"></div>
+    <div class="layer-cream"></div>
+    <div class="layer-dark2"></div>
+    <div class="cake-plate"></div>
+  </div>
+
+  <p class="blow-hint" id="blowHint">Klik setiap lilin untuk memadamkannya</p>
+</section>
+
+<!-- ══════════ MESSAGE ══════════ -->
+<div id="messageSection" style="transition:opacity .9s ease,transform .9s ease">
+
+  <section class="message-section">
+    <span class="sec-label" data-reveal>Kata dari Hati</span>
+    <h2 class="sec-title" data-reveal>Untuk Kamu, Sayang</h2>
+    <div class="sec-divider" data-reveal></div>
+
+    <div class="msg-card" data-reveal style="margin-top:2.5rem">
+      <span class="quote">"</span>
+      <div class="msg-text">
+        <p>Selamat ulang tahun yang ke 25 sayang. Semoga di umur yang sekarang, selalu diberikan kesehatan, panjang umur, dilancarkan rezekinya, dimudahkan dalam segala urusan, dan apa pun yang sedang ayang usahakan bisa tercapai. Semoga banyak hal baik datang ke hidup kamu sayang, dan selalu bahagia ya sayang.</p>
+
+        <p>Makasih sudah menjadi bagian dari ak. Makasih buat semua cerita, waktu, perhatian, dan hal-hal kecil yang selama ini kita lalui. Mungkin kita masih punya banyak hal yang perlu belajar satu sama lain, tapi aku seneng bisa terus mengenal kamu dan menjalani semuanya sama kamu. Maaf ya di hari ulang tahun kamu kita ndak bisa rayain bareng. Nanti kalo kita ketemu kita rayain lagii yaa.</p>
+
+        <p>Semoga hal-hal baik yang kita rencanakan selama ini bisa berjalan dengan semestinya. Apa yang sedang kita usahakan sekarang bisa membawa kita ke tujuan yang sama. Jarak ini hanya bagian dari proses yang harus kita lewati, bukan sesuatu yang buat kita berhenti perjuangin apa yang udah kita rencanain. Nanti akan ada waktunya kita nggak perlu lagi saling ngitung hari ketemu, nggak perlu lagi nahan kangen karena jarak, dan bisa menikmati waktu bareng tanpa harus mikir kapan ketemu lagi. Masih banyak hal yang ingin aku lakukan sama kamu sayang. Saling jaga, saling percaya, dan jangan bosan untuk terus belajar memahami satu sama lain ya sayang.</p>
+
+        <p>Semoga aku bisa nemenin kamu di ulang tahun berikutnya, ikut bertambah dewasa bareng kamu, dan jadi orang yang bisa ikut merayakan setiap pencapaian dan kebahagiaan kamu. Masih banyak hari spesial dan cerita baru yang bisa kita lewati bareng.</p>
+
+        <p><strong>I'm proud of you, of everything you've been through, and of the person you're becoming.</strong></p>
+
+        <p>Sekali lagi, selamat ulang tahun, sayang. Semoga semua doa baik satu per satu dikabulkan Allah. Jaga kesehatan dan jaga diri baik-baik ya sayang. <strong>I love you.</strong> Semoga tahun ini jadi tahun yang baik untuk kamu dan untuk kita. Aamiin. 🤍</p>
+      </div>
+      <div class="msg-sign">— With all my love, always ♡</div>
+    </div>
+  </section>
+
+  <!-- ══════════ WISHES ══════════ -->
+  <section class="wishes-section">
+    <span class="sec-label" data-reveal>Doa</span>
+    <h2 class="sec-title" data-reveal>Buat Sayang</h2>
+    <div class="sec-divider" data-reveal></div>
+
+    <div class="wishes-grid">
+      <div class="wish-card" data-reveal>
+        <div class="wish-num">01</div>
+        <p class="wish-text">Semoga kamu selalu diberikan kesehatan, panjang umur, dan rezeki yang lancar.</p>
+      </div>
+      <div class="wish-card" data-reveal>
+        <div class="wish-num">02</div>
+        <p class="wish-text">Semoga apa pun yang sedang kamu usahakan dan perjuangkan bisa tercapai.</p>
+      </div>
+      <div class="wish-card" data-reveal>
+        <div class="wish-num">03</div>
+        <p class="wish-text">Ak selalu bangga sama kamu, sayang. Bangga dengan sejauh apa ayang sudah melangkah, dengan semua hal yang berhasil ayang lewati.</p>
+      </div>
+      <div class="wish-card" data-reveal>
+        <div class="wish-num">04</div>
+        <p class="wish-text">Semoga hal-hal baik yang kita rencanakan bersama bisa berjalan dengan semestinya.</p>
+      </div>
+      <div class="wish-card" data-reveal>
+        <div class="wish-num">05</div>
+        <p class="wish-text">Semoga jarak ini hanya menjadi bagian dari proses, bukan sesuatu yang membuat kita berhenti.</p>
+      </div>
+      <div class="wish-card" data-reveal>
+        <div class="wish-num">06</div>
+        <p class="wish-text">Semoga semua doa baikmu satu per satu dikabulkan Allah. Aamiin. 🤍</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ GALLERY ══════════ -->
+  <section class="gallery-section carbon">
+    <div class="gallery-grid">
+      <div class="g-slot" data-reveal><img src="Foto/1.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/2.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/3.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/4.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/5.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/6.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/7.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/8.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/9.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/10.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/12.jpeg" alt=""/></div>
+      <div class="g-slot" data-reveal><img src="Foto/13.jpeg" alt=""/></div>
+    </div>
+  </section>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer class="footer carbon">
+    <div class="heart-row" id="hearts">♡ ♡ ♡</div>
+    <h2 class="footer-title" data-reveal>I love you, always.</h2>
+    <p class="footer-sub" data-reveal>Happy birthday, my favorite person. 🤍</p>
+  </footer>
+
+</div><!-- end messageSection -->
+
+<script>
+/* ── PARTICLES ── */
+(function(){
+  const cv=document.getElementById('canvas'),ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  window.addEventListener('resize',resize);resize();
+  class P{constructor(init){this.reset(init);}reset(init){this.x=Math.random()*W;this.y=init?Math.random()*H:H+8;this.r=Math.random()*1.4+.3;this.vx=(Math.random()-.5)*.28;this.vy=-(Math.random()*.5+.18);this.a=Math.random()*.45+.07;this.g=Math.random()>.55;}update(){this.x+=this.vx;this.y+=this.vy;if(this.y<-8)this.reset(false);}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=this.g?`rgba(201,168,76,${this.a})`:`rgba(245,240,232,${this.a*.3})`;ctx.fill();}}
+  for(let i=0;i<140;i++)pts.push(new P(true));
+  (function loop(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.update();p.draw();});requestAnimationFrame(loop);})();
+})();
+
+/* ── CONFETTI ── */
+function triggerConfetti(){
+  const cv=document.getElementById('confetti-cv'),ctx=cv.getContext('2d');
+  cv.style.display='block';cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#e8c96a','#c9a84c','#ff6b9d','#ff9e3d','#7de8e8','#a07de8','#ffffff'];
+  const pieces=[];
+  for(let i=0;i<200;i++)pieces.push({x:Math.random()*innerWidth,y:-10-(Math.random()*200),w:Math.random()*10+4,h:Math.random()*5+3,r:Math.random()*Math.PI*2,vx:(Math.random()-.5)*10,vy:Math.random()*5+2,vr:(Math.random()-.5)*.2,c:cols[Math.floor(Math.random()*cols.length)]});
+  let running=true;
+  function draw(){ctx.clearRect(0,0,cv.width,cv.height);let any=false;pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.vy+=.12;if(p.y<cv.height+20)any=true;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});if(any&&running)requestAnimationFrame(draw);else{ctx.clearRect(0,0,cv.width,cv.height);cv.style.display='none';}}
+  draw();setTimeout(()=>{running=false;},4500);
+}
+
+/* ── SCROLL REVEAL ── */
+const revealIo=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealIo.unobserve(e.target);}});},{threshold:.12});
+function attachReveal(){document.querySelectorAll('[data-reveal]:not(.visible)').forEach(el=>revealIo.observe(el));}
+attachReveal();
+
+/* ── MUSIC ── */
+const audio=document.getElementById('bgMusic');
+const btn=document.getElementById('musicBtn');
+audio.volume=0.5;
+
+function startMusic(){
+  audio.play().then(()=>btn.classList.add('playing')).catch(()=>{});
+}
+
+// Coba autoplay langsung
+startMusic();
+
+// Jika browser blokir, coba lagi saat pertama kali user sentuh layar
+function onFirstInteraction(){
+  startMusic();
+  document.removeEventListener('click',onFirstInteraction);
+  document.removeEventListener('touchstart',onFirstInteraction);
+}
+document.addEventListener('click',onFirstInteraction);
+document.addEventListener('touchstart',onFirstInteraction);
+
+function toggleMusic(){
+  if(audio.paused){audio.play();btn.classList.add('playing');}
+  else{audio.pause();btn.classList.remove('playing');}
+}
+
+/* ── MEMORY GAME ── */
+const ICONS=['🏎️','🏎️','🏍️','🏍️','🔧','🔧','🏁','🏁','🎂','🎂','❤️','❤️'];
+let memFlipped=[],memMatched=[],memLocked=false,memFound=0;
+
+function initMemory(){
+  const shuffled=[...ICONS].sort(()=>Math.random()-.5);
+  memFlipped=[];memMatched=[];memLocked=false;memFound=0;
+  document.getElementById('memFound').textContent='0';
+  document.getElementById('gameWin').style.display='none';
+  const grid=document.getElementById('memGrid');grid.innerHTML='';
+  shuffled.forEach((icon,i)=>{
+    const card=document.createElement('div');card.className='mem-card';
+    card.innerHTML=`<div class="mem-inner"><div class="mem-front">?</div><div class="mem-back">${icon}</div></div>`;
+    card.addEventListener('click',()=>flipMem(card,i,icon));
+    grid.appendChild(card);
+  });
+}
+
+function flipMem(card,i,icon){
+  if(memLocked||card.classList.contains('flipped')||card.classList.contains('matched'))return;
+  card.classList.add('flipped');memFlipped.push({card,i,icon});
+  if(memFlipped.length===2){
+    memLocked=true;const[a,b]=memFlipped;
+    if(a.icon===b.icon){
+      a.card.classList.add('matched');b.card.classList.add('matched');
+      memMatched.push(a.i,b.i);memFlipped=[];memLocked=false;
+      memFound++;document.getElementById('memFound').textContent=memFound;
+      if(memFound===6){setTimeout(()=>{document.getElementById('gameWin').style.display='block';setTimeout(revealCake,1800);},400);}
+    } else {
+      setTimeout(()=>{a.card.classList.remove('flipped');b.card.classList.remove('flipped');memFlipped=[];memLocked=false;},850);
+    }
+  }
+}
+initMemory();
+
+/* ── REVEAL CAKE ── */
+function revealCake(){
+  const el=document.getElementById('cakeSection');
+  el.style.display='block';
+  el.offsetHeight;
+  el.style.opacity='1';el.style.transform='none';
+  setTimeout(()=>{el.scrollIntoView({behavior:'smooth',block:'start'});attachReveal();},600);
+}
+
+/* ── CAKE ── */
+let blownCount=0;
+function blowCandle(candle){
+  if(candle.classList.contains('blown'))return;
+  candle.classList.add('blown');blownCount++;
+  const rem=5-blownCount;
+  if(rem>0){document.getElementById('blowHint').textContent=`${rem} lilin lagi...`;}
+  else{
+    document.getElementById('blowHint').style.opacity='0';
+    triggerConfetti();
+    setTimeout(revealMessage,1200);
+  }
+}
+
+function revealMessage(){
+  const el=document.getElementById('messageSection');
+  el.style.display='block';
+  el.offsetHeight;
+  el.style.opacity='1';el.style.transform='none';
+  setTimeout(()=>{el.scrollIntoView({behavior:'smooth',block:'start'});attachReveal();},600);
+}
+
+/* ── HEARTS ── */
+(function(){
+  const el=document.getElementById('hearts');
+  setInterval(()=>{el.textContent=Array.from({length:3},()=>Math.random()>.5?'♥':'♡').join(' ');},1200);
+})();
+</script>
+</body>
+</html>
